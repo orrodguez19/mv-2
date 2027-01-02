@@ -3,10 +3,13 @@ name: Upterm Ubuntu
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   debug:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 350
 
     steps:
       - name: Checkout
@@ -21,7 +24,26 @@ jobs:
           wait-timeout-minutes: 0
           allow-exec: true
 
+      - name: Guardar session id en el repo
+        env:
+          SSH_COMMAND: ${{ steps.upterm.outputs.ssh-command }}
+        run: |
+          SID=$(printf '%s' "$SSH_COMMAND" | sed -n 's/^ssh \([A-Za-z0-9]\+\)@.*/\1/p')
+          {
+            echo "SESSION_ID: $SID"
+            echo "SSH: ssh $SID@uptermd.upterm.dev"
+            echo "fecha: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "completo: $SSH_COMMAND"
+          } > session.txt
+          cat session.txt
+          git config user.name "vm1-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add session.txt
+          git commit -m "upterm session $SID" || true
+          git push || (git pull --rebase --autostash && git push)
+
       - name: Enviar clave SSH a Mensajes Guardados (Telethon)
+        continue-on-error: true
         env:
           TG_SESSION_STRING: ${{ secrets.TG_SESSION_STRING }}
           SSH_COMMAND: ${{ steps.upterm.outputs.ssh-command }}
@@ -59,6 +81,6 @@ jobs:
 
       - name: Mantener run vivo
         run: |
-          echo "Run activo. La clave SSH esta en Mensajes Guardados del Telegram."
-          echo "El job se mantendra hasta el limite de 6 horas o hasta cancelarlo."
-          sleep 21600
+          echo "Run activo. La clave SSH esta en session.txt del repo y en Mensajes Guardados del Telegram."
+          echo "El job se mantendra hasta el limite o hasta cancelarlo."
+          sleep 20700
