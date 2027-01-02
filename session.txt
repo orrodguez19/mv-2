@@ -1,0 +1,4 @@
+SESSION_ID: VUJF0nNV0xzS2Q4i1KTo
+SSH: ssh VUJF0nNV0xzS2Q4i1KTo@uptermd.upterm.dev
+fecha: 2027-01-02 10:15 UTC
+completo: ssh VUJF0nNV0xzS2Q4i1KTo@uptermd.upterm.dev
